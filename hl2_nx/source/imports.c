@@ -479,8 +479,6 @@ static int SDL_PollEvent_fake(SDL_Event *event) {
       return 0;
 #ifdef __SWITCH2__
     jcmouse_track(event);
-    if (stick_cursor_event(event))
-      continue;
 #endif
     switch (event->type) {
       case SDL_MOUSEMOTION:
@@ -892,13 +890,38 @@ static struct {
   void *userdata;
 } event_watches[MAX_EVENT_WATCHES];
 
+#ifdef __SWITCH2__
+// The engine's input system reads controller input through event watches, which see every
+// event before SDL_PollEvent does. The stick cursor therefore decides here, once per event
+// and ahead of the engine's own watches, whether the engine may see it.
+static int g_stick_drop;
+
+static int stick_master_watch(void *userdata, SDL_Event *event) {
+  (void)userdata;
+  fake_tls_install();
+  g_stick_drop = stick_cursor_event(event);
+  return 0;
+}
+#endif
+
 static int event_watch_trampoline(void *userdata, SDL_Event *event) {
   const intptr_t slot = (intptr_t)userdata;
   fake_tls_install();
+#ifdef __SWITCH2__
+  if (g_stick_drop)
+    return 0;
+#endif
   return event_watches[slot].func(event_watches[slot].userdata, event);
 }
 
 static void SDL_AddEventWatch_fake(SDL_EventFilter filter, void *userdata) {
+#ifdef __SWITCH2__
+  static int master_added;
+  if (!master_added) {
+    master_added = 1;
+    SDL_AddEventWatch(stick_master_watch, NULL);   // first in the list, so it runs before the engine's
+  }
+#endif
   for (intptr_t i = 0; i < MAX_EVENT_WATCHES; i++) {
     if (!event_watches[i].func) {
       event_watches[i].func = filter;
