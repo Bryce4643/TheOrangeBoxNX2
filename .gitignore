@@ -1,0 +1,18 @@
+# build output
+build/
+build_switch2/
+*.elf
+*.nro
+*.nacp
+*.map
+# SD card staging and game data: never commit these
+sdcard/
+switch/
+*.apk
+*.obb
+*.vpk
+*.zip
+*.rar
+menu/*.wmv
+# desktop test output
+out/
