@@ -37,9 +37,29 @@ static int ui_active(void) {
   return config.stick_cursor && g_window && game_ui_visible();
 }
 
+#define FINGER_ID 0x5C1C   // ours: lets stick_cursor_event tell it from a real touch
+
+// The click is sent as a tap at the arrow, the same input as the touch screen:
+// that is what the game's menus (the load/save lists especially) already handle.
+static void send_tap(int down) {
+  int x = 0, y = 0, w = 1, h = 1;
+  SDL_Event e;
+  SDL_GetMouseState(&x, &y);
+  SDL_GetWindowSize(g_window, &w, &h);
+  SDL_zero(e);
+  e.type = down ? SDL_FINGERDOWN : SDL_FINGERUP;
+  e.tfinger.timestamp = SDL_GetTicks();
+  e.tfinger.touchId = SDL_GetNumTouchDevices() > 0 ? SDL_GetTouchDevice(0) : 1;
+  e.tfinger.fingerId = FINGER_ID;
+  e.tfinger.x = (float)x / (float)(w > 0 ? w : 1);
+  e.tfinger.y = (float)y / (float)(h > 0 ? h : 1);
+  e.tfinger.pressure = down ? 1.0f : 0.0f;
+  SDL_PushEvent(&e);
+}
+
 static void release_click(void) {
   if (g_click_held && g_window)
-    SDL_SendMouseButton(g_window, 0, SDL_RELEASED, SDL_BUTTON_LEFT);
+    send_tap(0);
   g_click_held = 0;
   g_release_pending = 0;
 }
@@ -70,16 +90,10 @@ int stick_cursor_event(const SDL_Event *ev) {
         if (g_visible && g_in_menu && ui_active()) {
           const Uint32 now = SDL_GetTicks();
           if (!g_click_held && now - g_last_click_ms >= DEBOUNCE_MS) {
-            // put the menus' idea of the pointer exactly where the arrow is, then press
-            if (!SDL_GetRelativeMouseMode()) {
-              int x = 0, y = 0;
-              SDL_GetMouseState(&x, &y);
-              SDL_SendMouseMotion(g_window, 0, 0, x, y);
-            }
             g_click_held = 1;
             g_release_pending = 0;
             g_click_down_ms = g_last_click_ms = now;
-            SDL_SendMouseButton(g_window, 0, SDL_PRESSED, SDL_BUTTON_LEFT);
+            send_tap(1);
           }
           return 1;   // the engine must not also see this as the controller's B/cancel button
         }
@@ -98,7 +112,8 @@ int stick_cursor_event(const SDL_Event *ev) {
     break;
 
   case SDL_FINGERDOWN:
-    g_visible = 0;
+    if (ev->tfinger.fingerId != FINGER_ID)
+      g_visible = 0;   // a real touch: hide the pointer
     break;
   }
   return 0;
