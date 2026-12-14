@@ -37,29 +37,27 @@ static int ui_active(void) {
   return config.stick_cursor && g_window && game_ui_visible();
 }
 
-#define FINGER_ID 0x5C1C   // ours: lets stick_cursor_event tell it from a real touch
+#include <stdio.h>
+#include <stdarg.h>
 
-// The click is sent as a tap at the arrow, the same input as the touch screen:
-// that is what the game's menus (the load/save lists especially) already handle.
-static void send_tap(int down) {
-  int x = 0, y = 0, w = 1, h = 1;
-  SDL_Event e;
-  SDL_GetMouseState(&x, &y);
-  SDL_GetWindowSize(g_window, &w, &h);
-  SDL_zero(e);
-  e.type = down ? SDL_FINGERDOWN : SDL_FINGERUP;
-  e.tfinger.timestamp = SDL_GetTicks();
-  e.tfinger.touchId = SDL_GetNumTouchDevices() > 0 ? SDL_GetTouchDevice(0) : 1;
-  e.tfinger.fingerId = FINGER_ID;
-  e.tfinger.x = (float)x / (float)(w > 0 ? w : 1);
-  e.tfinger.y = (float)y / (float)(h > 0 ? h : 1);
-  e.tfinger.pressure = down ? 1.0f : 0.0f;
-  SDL_PushEvent(&e);
+// Small trace of the A button handling, so a misbehaving menu can be diagnosed
+// (sd:/switch/hl2_nx/stick_cursor.log, stops growing after ~48 KB).
+static void trace(const char *fmt, ...) {
+  static FILE *f;
+  static int bytes;
+  if (bytes > 48000) return;
+  if (!f && !(f = fopen("stick_cursor.log", "a"))) { bytes = 1 << 30; return; }
+  va_list ap; va_start(ap, fmt);
+  bytes += fprintf(f, "[%u] ", (unsigned)SDL_GetTicks());
+  bytes += vfprintf(f, fmt, ap);
+  bytes += fprintf(f, "\n");
+  va_end(ap);
+  fflush(f);
 }
 
 static void release_click(void) {
   if (g_click_held && g_window)
-    send_tap(0);
+    SDL_SendMouseButton(g_window, 0, SDL_RELEASED, SDL_BUTTON_LEFT);
   g_click_held = 0;
   g_release_pending = 0;
 }
@@ -84,6 +82,9 @@ int stick_cursor_event(const SDL_Event *ev) {
 
   case SDL_CONTROLLERBUTTONDOWN:
   case SDL_CONTROLLERBUTTONUP:
+    trace("btn %d %s vis=%d menu=%d ui=%d held=%d relmouse=%d", ev->cbutton.button,
+          ev->type == SDL_CONTROLLERBUTTONDOWN ? "down" : "up", g_visible, g_in_menu, ui_active(),
+          g_click_held, SDL_GetRelativeMouseMode());
     // Switch A is SDL's "B"
     if (ev->cbutton.button == SDL_CONTROLLER_BUTTON_B) {
       if (ev->type == SDL_CONTROLLERBUTTONDOWN) {
@@ -93,7 +94,13 @@ int stick_cursor_event(const SDL_Event *ev) {
             g_click_held = 1;
             g_release_pending = 0;
             g_click_down_ms = g_last_click_ms = now;
-            send_tap(1);
+            {
+              int x = 0, y = 0;
+              SDL_GetMouseState(&x, &y);
+              if (!SDL_GetRelativeMouseMode())
+                SDL_SendMouseMotion(g_window, 0, 0, x, y);
+            }
+            SDL_SendMouseButton(g_window, 0, SDL_PRESSED, SDL_BUTTON_LEFT);
           }
           return 1;   // the engine must not also see this as the controller's B/cancel button
         }
@@ -108,12 +115,12 @@ int stick_cursor_event(const SDL_Event *ev) {
                ev->cbutton.button >= SDL_CONTROLLER_BUTTON_DPAD_UP &&
                ev->cbutton.button <= SDL_CONTROLLER_BUTTON_DPAD_RIGHT) {
       g_visible = 0; // back to D-pad navigation
+      trace("dpad pressed: pointer off");
     }
     break;
 
   case SDL_FINGERDOWN:
-    if (ev->tfinger.fingerId != FINGER_ID)
-      g_visible = 0;   // a real touch: hide the pointer
+    g_visible = 0;
     break;
   }
   return 0;
@@ -133,6 +140,8 @@ void stick_cursor_pump(SDL_Window *window) {
 
   if (!ui_active()) {
     release_click();
+    if (g_in_menu || g_visible)
+      trace("reset: game UI no longer visible");
     g_in_menu = 0;
     g_visible = 0;
     g_frac_x = g_frac_y = 0.0f;
