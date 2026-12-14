@@ -12,7 +12,7 @@ This walks through everything needed to play Half-Life 2, Episode One, Episode T
 | 2 | **Source Engine for Android APK**, v1.17.0025 (`source-engine-v1.17.0025.apk`) | [arumoon.github.io/source-engine-download](https://arumoon.github.io/source-engine-download/) |
 | 3 | **Episodic APK** (`episodic-1.06_96.apk`) | The link in the [`hl2_nx` README](https://github.com/NaGaa95/hl2_nx#how-to-install) |
 | 4 | `hl2_nx2.nro` | Build it ([BUILDING.md](BUILDING.md)) |
-| 5 | *(optional)* Menu videos and pictures | [MENU_ASSETS.md](MENU_ASSETS.md) |
+| 5 | Menu videos and pictures | Included: the `menu/` folder of this repository ([MENU_ASSETS.md](MENU_ASSETS.md)) |
 | 6 | *(optional)* Team Fortress 2 | See [Team Fortress 2](#team-fortress-2) below |
 
 ### Steam: use the `steam_legacy` branch
@@ -60,7 +60,7 @@ Copy the finished `D:\sd\switch` folder to the **root of your SD card** (merge w
     platform/                 <- Steam "platform" folder
     episodic/                 <- Steam "episodic" folder   (Episode One)
     ep2/                      <- Steam "ep2" folder        (Episode Two)
-    menu/                     <- menu videos and pictures (optional)
+    menu/                     <- the menu videos and pictures (the repo's menu/ folder)
 
 /switch/tf2_nx/               <- only for Team Fortress 2
     tf2_nx2.nro
@@ -105,5 +105,5 @@ If the tile doesn't start TF2 on your setup (the hand-off between two NROs depen
 | **NEED EPISODIC DLLS** / **PORT FILES WRONG** | `lib/episodic/libclient.so` and `libserver.so` are missing: take them from the episodic APK's `lib/arm64-v8a/`. |
 | **EP1 REQUIRED** | Episode Two needs Episode One installed too. |
 | **20TH ANNIV** warning | You copied the 2024 Anniversary Update data. Use `steam_legacy`. |
-| Black background, plain tiles | The `menu/` folder is missing or incomplete: see [MENU_ASSETS.md](MENU_ASSETS.md). The games still work. |
+| Black background, plain tiles | The `menu/` folder is missing or incomplete: copy this repository's `menu/` folder to `/switch/hl2_nx/menu/` ([MENU_ASSETS.md](MENU_ASSETS.md)). The games still work. |
 | Crash on launch | Make sure you started it from the Homebrew Menu (not the album/applet), and that the SD card has the layout above. |

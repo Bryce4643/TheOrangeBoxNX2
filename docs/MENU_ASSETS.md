@@ -2,7 +2,9 @@
 
 The Orange Box menu reads its pictures and videos from a `menu/` folder next to the NRO (`/switch/hl2_nx/menu/`). They are loaded at run time, so they're not baked into the NRO and you can swap them freely.
 
-**This repository does not include the game videos or title pictures**: they are Valve's artwork. You supply your own. The menu still works without them (plain tiles, black background, no sound), so you can add them later.
+**Everything the menu needs is already in this repository's [`menu/`](../menu/) folder**: copy it to `/switch/hl2_nx/menu/` (`make_sdcard.ps1 -MenuDir .\menu` does that). The videos and title pictures are recreations made for this project. Without the folder the menu still works (plain tiles, black background, no sound).
+
+The rest of this page is for replacing the media or regenerating the artwork.
 
 ## What goes in `menu/`
 
@@ -17,7 +19,7 @@ The file *names* matter; the container is flexible. Any video FFmpeg can decode 
 
 ## Generating the artwork
 
-The last row of the table (tiles, labels, logo…) is produced by a script so it always matches the layout in `picker.c`:
+The last row of the table (tiles, labels, logo…) is produced by a script so it always matches the layout in `picker.c`. You only need this if you change the media, names or layout:
 
 ```sh
 pip install pillow
