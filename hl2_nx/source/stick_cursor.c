@@ -19,12 +19,17 @@ int SDL_SendMouseButton(SDL_Window *window, Uint32 mouseID, Uint8 state, Uint8 b
 #define DEADZONE      0.18f   // fraction of full stick travel that is ignored
 #define SPEED_PER_SEC 0.62f   // window widths per second at full tilt
 #define MAX_DT_MS     50
+#define MIN_HOLD_MS   80      // shortest click sent to the menus
+#define DEBOUNCE_MS   150     // ignore a second A press this soon after the first
 
 static SDL_Window *g_window;
 static float g_lx, g_ly;       // left stick, -1..1
 static int g_visible;          // the stick is driving the pointer
 static int g_in_menu;          // the engine showed its menus last time we looked
 static int g_click_held;       // A is down and sent as a left click
+static Uint32 g_click_down_ms; // when the click was sent
+static Uint32 g_last_click_ms; // when the previous click was sent
+static int g_release_pending;  // A was let go early; the release is sent once MIN_HOLD_MS passed
 static Uint32 g_last_ms;
 static float g_frac_x, g_frac_y;
 
@@ -36,6 +41,7 @@ static void release_click(void) {
   if (g_click_held && g_window)
     SDL_SendMouseButton(g_window, 0, SDL_RELEASED, SDL_BUTTON_LEFT);
   g_click_held = 0;
+  g_release_pending = 0;
 }
 
 int stick_cursor_visible(void) {
@@ -62,12 +68,26 @@ int stick_cursor_event(const SDL_Event *ev) {
     if (ev->cbutton.button == SDL_CONTROLLER_BUTTON_B) {
       if (ev->type == SDL_CONTROLLERBUTTONDOWN) {
         if (g_visible && g_in_menu && ui_active()) {
-          g_click_held = 1;
-          SDL_SendMouseButton(g_window, 0, SDL_PRESSED, SDL_BUTTON_LEFT);
-          return 1;
+          const Uint32 now = SDL_GetTicks();
+          if (!g_click_held && now - g_last_click_ms >= DEBOUNCE_MS) {
+            // put the menus' idea of the pointer exactly where the arrow is, then press
+            if (!SDL_GetRelativeMouseMode()) {
+              int x = 0, y = 0;
+              SDL_GetMouseState(&x, &y);
+              SDL_SendMouseMotion(g_window, 0, 0, x, y);
+            }
+            g_click_held = 1;
+            g_release_pending = 0;
+            g_click_down_ms = g_last_click_ms = now;
+            SDL_SendMouseButton(g_window, 0, SDL_PRESSED, SDL_BUTTON_LEFT);
+          }
+          return 1;   // the engine must not also see this as the controller's B/cancel button
         }
       } else if (g_click_held) {
-        release_click();
+        if (SDL_GetTicks() - g_click_down_ms >= MIN_HOLD_MS)
+          release_click();
+        else
+          g_release_pending = 1;   // sent from stick_cursor_pump
         return 1;
       }
     } else if (ev->type == SDL_CONTROLLERBUTTONDOWN &&
@@ -92,6 +112,9 @@ void stick_cursor_pump(SDL_Window *window) {
   g_last_ms = now;
   if (dt > MAX_DT_MS)
     dt = MAX_DT_MS;
+
+  if (g_release_pending && now - g_click_down_ms >= MIN_HOLD_MS)
+    release_click();
 
   if (!ui_active()) {
     release_click();
