@@ -64,6 +64,10 @@ Full details, the final folder tree, and troubleshooting: **[docs/SETUP.md](docs
 | [docs/BUILDING.md](docs/BUILDING.md) | Building `hl2_nx2.nro` from source |
 | [docs/CREDITS.md](docs/CREDITS.md) | Credits and third-party licences |
 
+## Downloads
+
+Prebuilt files are on the [Releases page](../../releases): `hl2_nx2.nro` (the launcher + engine build, for Switch 2 / kaiHEN) and `TheOrangeBoxNX2-menu.zip` (the menu videos and images, to unzip into `sd:/switch/hl2_nx/`). Game data and APK libraries are **not** included; follow [docs/SETUP.md](docs/SETUP.md). `tf2_nx2.nro` comes from the upstream [tf2_nx releases](https://github.com/NaGaa95/tf2_nx/releases).
+
 ## Controls
 
 Same as upstream `hl2_nx`: the D-pad or left stick moves between tiles, **A** starts the highlighted game, **B** or **+** quits. The **OPTIONS** button (press D-pad up, then **A**) holds the language, gyro and Joy-Con-mouse settings. Touch also works. In-game controls are the same as upstream; see the [`hl2_nx` README](hl2_nx/README.md#controller-defaults).
