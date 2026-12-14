@@ -91,7 +91,7 @@ All changes are in `hl2_nx/`:
 
 * This is an unofficial fan project. **It is not affiliated with, endorsed by, or sponsored by Valve Corporation or Nintendo.**
 * *Half-Life*, *Portal*, *Team Fortress*, *The Orange Box*, *Source*, the Valve logo and the lambda are trademarks and/or registered trademarks of Valve Corporation. The Orange Box logo in `assets/` is included only to identify what this menu imitates; it remains Valve's. If you are a rights-holder and want it removed, open an issue and it will be.
-* No game data or game code is distributed here. You supply your own legally obtained copies of the games and the Android APKs. **Do not ask for, or share, game files in the issues.** The videos and pictures in `menu/` are recreations made for this project, not copies of Valve's files; the games, characters and scenes they depict are still Valve's property, and they are included on the same unofficial, fan-project basis as the logo.
+* No game data or game code is distributed here. You supply your own legally obtained copies of the games and the Android APKs. **Do not ask for, or share, game files in the issues.** The menu includes footage of games, characters and scenes and those that they depict are Valve's property, and they are included on the same unofficial, fan-project basis as the logo.
 * The source code in this repository is released under the **MIT licence** (see [LICENSE](LICENSE)); `hl2_nx/` keeps its upstream MIT licence and copyright notice ([hl2_nx/LICENSE](hl2_nx/LICENSE)). The built NRO also links third-party libraries under their own licences (FFmpeg, SDL2, Mesa, libnx, libounce, …): see [docs/CREDITS.md](docs/CREDITS.md).
 
 ## Credits
