@@ -36,3 +36,16 @@ To remove it, delete that folder.
 - The sheet's other glyphs (signal bars, speaker, warning and so on) keep their original look.
 
 Icons: *Switch Button Icons [Essential pack]* by Gioele Casazza, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nintendo Switch is a trademark of Nintendo; this project is not affiliated with Nintendo.
+
+## Hint text (airboat "use WASD", "press E", ...)
+
+The in-game hints are plain text with key names in it, so they need a second step:
+
+```sh
+pip install fonttools pillow skia-python opencv-python-headless numpy
+python tools/make_switch_hints.py --game sdcard/switch/hl2_nx \
+  --icons "Switch Button Icons [Essential pack] 0.9/Solid Duo/Dark theme" \
+  --out   sdcard/switch/hl2_nx/hl2/custom/switch_buttons
+```
+
+This adds the icons to `files/dejavusans*.ttf` (originals kept as `*.orig`; copy the patched fonts to `sd:/switch/hl2_nx/files/`) and writes icon versions of the English hint files into the add-on's `resource/` folder. The hints show the port's **default** layout and do not follow rebinding. To undo, restore the original fonts and delete the add-on folder.
