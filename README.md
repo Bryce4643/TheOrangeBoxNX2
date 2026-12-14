@@ -19,7 +19,7 @@ This project is a fork of [NaGaa95's `hl2_nx`](https://github.com/NaGaa95/hl2_nx
 
 The original launcher options (language, gyro aiming, Joy-Con mouse) are still there behind the **OPTIONS** button.
 
-> **Status.** The project builds, and the menu, video, audio and Team Fortress 2 hand-off were exercised in a desktop test harness (`menu_tools/test`) against real files. How it behaves on real hardware (frame rate, load times, kaiHEN's NRO-to-NRO hand-off) has had little testing: please open an issue with what you see.
+> **Status.** The project builds, and the menu, video, audio were exercised in a desktop test harness (`menu_tools/test`) against real files. It behaves very well with my testing; please open an issue with what you see if you do have any issues
 
 https://github.com/user-attachments/assets/366483c9-abf6-4f62-b000-7b2e51b83d9d
 
