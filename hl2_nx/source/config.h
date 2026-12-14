@@ -45,6 +45,7 @@ typedef struct {
   int gyro_tighten;   /* anti-drift taper near zero */
   int gyro_accel;     /* speed-based acceleration multiplier */
   int joycon_mouse;   /* Switch 2: a Joy-Con on a surface or a USB mouse as the mouse */
+  int stick_cursor;   /* Switch 2: left stick moves a pointer and A clicks in the game's menus */
 } Config;
 
 extern Config config;

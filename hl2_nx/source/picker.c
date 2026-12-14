@@ -37,7 +37,7 @@
 #define STICK_DEADZONE 8000
 #define OPTIONS_INDEX NUM_TILES
 #ifdef __SWITCH2__
-#define NUM_OPTION_ROWS 13
+#define NUM_OPTION_ROWS 14
 #else
 #define NUM_OPTION_ROWS 12
 #endif
@@ -52,6 +52,7 @@
 #define OPT_ROW_GYRO_TIGHTEN  10
 #define OPT_ROW_GYRO_ACCEL    11
 #define OPT_ROW_JOYCON_MOUSE  12
+#define OPT_ROW_STICK_CURSOR  13
 
 #define GYRO_SENS_MIN  10
 #define GYRO_SENS_MAX  1000
@@ -760,6 +761,7 @@ static const char *option_label(int row) {
     "GYRO ACCEL",
 #ifdef __SWITCH2__
     "JOY-CON MOUSE",
+    "MENU STICK CURSOR",
 #endif
   };
   return labels[row];
@@ -776,6 +778,7 @@ static int option_enabled(int row) {
   case OPT_ROW_GYRO_TIGHTEN: return config.gyro_tighten;
   case OPT_ROW_GYRO_ACCEL: return config.gyro_accel;
   case OPT_ROW_JOYCON_MOUSE: return config.joycon_mouse;
+  case OPT_ROW_STICK_CURSOR: return config.stick_cursor;
   default: return 0;
   }
 }
@@ -791,6 +794,7 @@ static void toggle_option(int row) {
   case OPT_ROW_GYRO_TIGHTEN: config.gyro_tighten = !config.gyro_tighten; break;
   case OPT_ROW_GYRO_ACCEL: config.gyro_accel = !config.gyro_accel; break;
   case OPT_ROW_JOYCON_MOUSE: config.joycon_mouse = !config.joycon_mouse; break;
+  case OPT_ROW_STICK_CURSOR: config.stick_cursor = !config.stick_cursor; break;
   default: return;
   }
   write_config(CONFIG_NAME);
@@ -829,6 +833,7 @@ static const char *option_reco(int row) {
   case OPT_ROW_GYRO_TIGHTEN: return "recommended: ON";
   case OPT_ROW_GYRO_ACCEL:   return "recommended: OFF";
   case OPT_ROW_JOYCON_MOUSE: return "a Joy-Con on a surface or a USB mouse";
+  case OPT_ROW_STICK_CURSOR: return "left stick + A in the game menus";
   default:                   return NULL;
   }
 }

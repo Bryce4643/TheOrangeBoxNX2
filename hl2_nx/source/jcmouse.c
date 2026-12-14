@@ -13,6 +13,7 @@
 #include "config.h"
 #include "game_patches.h"
 #include "jcmouse.h"
+#include "stick_cursor.h"
 
 // SDL's mouse input entry points (SDL_mouse_c.h, SDL 2.28)
 int SDL_SendMouseMotion(SDL_Window *window, Uint32 mouseID, int relative, int x, int y);
@@ -155,7 +156,7 @@ void jcmouse_track(const SDL_Event *ev) {
 // look) only while the game shows its menus, which follow that position
 static int cursor(SDL_Window *window, int out_w, int out_h, int *x, int *y) {
   int ww = 0, wh = 0;
-  if (!g_active || !window || (SDL_GetRelativeMouseMode() && !game_ui_visible()))
+  if ((!g_active && !stick_cursor_visible()) || !window || (SDL_GetRelativeMouseMode() && !game_ui_visible()))
     return 0;
   SDL_GetWindowSize(window, &ww, &wh);
   if (ww <= 0 || wh <= 0 || out_w <= 0 || out_h <= 0)

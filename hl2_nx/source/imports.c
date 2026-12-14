@@ -46,6 +46,7 @@
 #include "video_player.h"
 #include "archive_cache.h"
 #include "jcmouse.h"
+#include "stick_cursor.h"
 
 static int remove_cached(const char *path) {
   archive_cache_invalidate(path);
@@ -470,6 +471,7 @@ static void SDL_GL_SwapWindow_fake(SDL_Window *window) {
 static int SDL_PollEvent_fake(SDL_Event *event) {
 #ifdef __SWITCH2__
   jcmouse_pump(mouse_window);
+  stick_cursor_pump(mouse_window);
 #endif
   for (;;) {
     const int r = SDL_PollEvent(event);
@@ -477,6 +479,8 @@ static int SDL_PollEvent_fake(SDL_Event *event) {
       return 0;
 #ifdef __SWITCH2__
     jcmouse_track(event);
+    if (stick_cursor_event(event))
+      continue;
 #endif
     switch (event->type) {
       case SDL_MOUSEMOTION:

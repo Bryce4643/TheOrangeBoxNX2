@@ -68,6 +68,8 @@ Full details, the final folder tree, and troubleshooting: **[docs/SETUP.md](docs
 
 Same as upstream `hl2_nx`: the D-pad or left stick moves between tiles, **A** starts the highlighted game, **B** or **+** quits. The **OPTIONS** button (press D-pad up, then **A**) holds the language, gyro and Joy-Con-mouse settings. Touch also works. In-game controls are the same as upstream; see the [`hl2_nx` README](hl2_nx/README.md#controller-defaults).
 
+**Menu stick cursor (new, untested on hardware):** in the games' own main menu and pause menu, the left stick moves a pointer and **A** clicks, so the touch screen isn't needed. Pressing the D-pad or touching the screen goes back to normal menu navigation. Turn it off with **OPTIONS → MENU STICK CURSOR**.
+
 ## How it differs from upstream `hl2_nx`
 
 All changes are in `hl2_nx/`:
