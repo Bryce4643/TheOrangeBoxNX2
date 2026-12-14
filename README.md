@@ -21,6 +21,8 @@ The original launcher options (language, gyro aiming, Joy-Con mouse) are still t
 
 > **Status.** The project builds, and the menu, video, audio and Team Fortress 2 hand-off were exercised in a desktop test harness (`menu_tools/test`) against real files. How it behaves on real hardware (frame rate, load times, kaiHEN's NRO-to-NRO hand-off) has had little testing: please open an issue with what you see.
 
+https://github.com/user-attachments/assets/366483c9-abf6-4f62-b000-7b2e51b83d9d
+
 ## What you need
 
 You must own the games. **This repository contains no game files and no APKs.** It does include the menu's own artwork and videos in [`menu/`](menu/) (recreations made for this project: see [Legal](#legal)).
