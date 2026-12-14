@@ -29,6 +29,7 @@ static int g_in_menu;          // the engine showed its menus last time we looke
 static int g_click_held;       // A is down and sent as a left click
 static Uint32 g_click_down_ms; // when the click was sent
 static Uint32 g_last_click_ms; // when the previous click was sent
+static int g_joy_a_swallowed;  // the raw joystick copy of the A press was dropped
 static int g_release_pending;  // A was let go early; the release is sent once MIN_HOLD_MS passed
 static Uint32 g_last_ms;
 static float g_frac_x, g_frac_y;
@@ -67,6 +68,21 @@ int stick_cursor_visible(void) {
 }
 
 int stick_cursor_event(const SDL_Event *ev) {
+  // everything except motion is traced while the game's menus are up: finds inputs that reach the menus besides the click
+  switch (ev->type) {
+  case SDL_KEYDOWN: case SDL_KEYUP:
+    trace("key %s sym=%d", ev->type == SDL_KEYDOWN ? "down" : "up", (int)ev->key.keysym.sym); break;
+  case SDL_JOYBUTTONDOWN: case SDL_JOYBUTTONUP:
+    trace("joybutton %d %s", ev->jbutton.button, ev->type == SDL_JOYBUTTONDOWN ? "down" : "up"); break;
+  case SDL_MOUSEBUTTONDOWN: case SDL_MOUSEBUTTONUP: {
+    int w = 0, h = 0; if (g_window) SDL_GetWindowSize(g_window, &w, &h);
+    trace("mouse button %d %s at %d,%d (win %dx%d) clicks=%d which=%u", ev->button.button,
+          ev->type == SDL_MOUSEBUTTONDOWN ? "down" : "up", ev->button.x, ev->button.y, w, h,
+          ev->button.clicks, (unsigned)ev->button.which); break; }
+  case SDL_FINGERDOWN: case SDL_FINGERUP:
+    trace("finger %s %.3f,%.3f", ev->type == SDL_FINGERDOWN ? "down" : "up", ev->tfinger.x, ev->tfinger.y); break;
+  default: break;
+  }
   switch (ev->type) {
   case SDL_CONTROLLERAXISMOTION:
     if (ev->caxis.axis == SDL_CONTROLLER_AXIS_LEFTX || ev->caxis.axis == SDL_CONTROLLER_AXIS_LEFTY) {
@@ -77,6 +93,21 @@ int stick_cursor_event(const SDL_Event *ev) {
         g_ly = v;
       // the menus get the pointer instead of stick navigation
       return g_in_menu && ui_active();
+    }
+    break;
+
+  // SDL also reports every controller button as a plain joystick button, and the engine
+  // reads those too: Switch A is joystick button 0 and would reach the menus as "back".
+  case SDL_JOYBUTTONDOWN:
+    if (ev->jbutton.button == 0 && g_visible && g_in_menu && ui_active()) {
+      g_joy_a_swallowed = 1;
+      return 1;
+    }
+    break;
+  case SDL_JOYBUTTONUP:
+    if (ev->jbutton.button == 0 && g_joy_a_swallowed) {
+      g_joy_a_swallowed = 0;
+      return 1;
     }
     break;
 
