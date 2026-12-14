@@ -28,3 +28,7 @@ The Switch 2 homebrew tool-chain and SDKs are third-party; follow their licences
 *Half-Life*, *Half-Life 2*, *Portal*, *Team Fortress*, *The Orange Box*, *Source*, the Valve logo and the lambda symbol are trademarks and/or registered trademarks of Valve Corporation. Games, characters, music and videos belong to Valve. *The Orange Box* menu design this project imitates is Valve's. This project is unofficial and unaffiliated; it is for people who own the games.
 
 *Nintendo Switch* is a trademark of Nintendo. This project does not use or distribute any Nintendo code or firmware.
+
+## Switch button icons
+
+- **Switch Button Icons [Essential pack]** by Gioele Casazza, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): https://gioele-casazza.itch.io/switch-button-icons-essential-pack (used by the optional add-on in [SWITCH_BUTTONS.md](SWITCH_BUTTONS.md); not redistributed in this repo).

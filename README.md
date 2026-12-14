@@ -70,6 +70,8 @@ Same as upstream `hl2_nx`: the D-pad or left stick moves between tiles, **A** st
 
 **Menu stick cursor (new, untested on hardware):** in the games' own main menu and pause menu, the left stick moves a pointer and **A** clicks, so the touch screen isn't needed. Pressing the D-pad or touching the screen goes back to normal menu navigation. Turn it off with **OPTIONS → MENU STICK CURSOR**.
 
+**Switch button icons (optional, untested on hardware):** see [docs/SWITCH_BUTTONS.md](docs/SWITCH_BUTTONS.md).
+
 ## How it differs from upstream `hl2_nx`
 
 All changes are in `hl2_nx/`:
